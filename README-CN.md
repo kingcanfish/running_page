@@ -86,7 +86,7 @@ R.I.P. 希望大家都能健康顺利的跑过终点，逝者安息。
 | [hanpei](https://running.nexts.top)               | <https://running.nexts.top>                    | Garmin-cn   |
 | [liugezhou](https://github.com/liugezhou)         | <https://run.liugezhou.online>                 | Strava      |
 | [zhubao315](https://github.com/zhubao315)         | <https://zhubao315.github.io/running>          | Strava      |
-| [Jason Tan](https://github.com/Jason-cqtan)       | <https://jason-cqtan.github.io/running_page>   | Nike        |
+| [Jason Tan](https://github.com/Jason-cqtan)       | <https://jason-cqtan.github.io/lifelog/>       | Garmin-cn   |
 | [Conge](https://github.com/conge)                 | <https://conge.github.io/running_page>         | Strava      |
 | [cvvz](https://github.com/cvvz)                   | <https://cvvz.github.io/running>               | Strava      |
 | [zHElEARN](https://github.com/zHElEARN)           | <https://workouts.zhelearn.com>                | Strava      |
@@ -111,7 +111,7 @@ R.I.P. 希望大家都能健康顺利的跑过终点，逝者安息。
 | [Ryan](https://github.com/85Ryan)                 | <https://85ryan.github.io/gooorun/>            | Strava      |
 | [PPZ](https://github.com/8824PPZ)                 | <https://run.dudubbbbbbbbb.top/>               | Strava      |
 | [Yer1k](https://github.com/Yer1k)                 | <https://running.yer1k.com/>                   | Strava      |
-| [AlienVision](https://github.com/weaming)         | <https://run.drink.cafe/>                      | Strava      |
+| [AlienVision](https://github.com/weaming)         | <https://run.bitsflow.org/>                      | Strava      |
 | [Vensent](https://github.com/Vensent)             | <https://vensent.github.io/workouts_page/>     | Garmin      |
 | [Zeonsing](https://github.com/NoonieBao)          | <https://run.jogzeal.com/>                     | Coros       |
 | [yaoper](https://github.com/yaoper)               | <https://running.yaoper.cn>                    | codoon      |
