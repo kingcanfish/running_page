@@ -64,12 +64,14 @@ jobs:
   sync:
     name: Sync
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push generated files when not using the cache
+      actions: write # keep the scheduled workflow from being auto-disabled
     outputs:
       SAVE_DATA_IN_GITHUB_CACHE: ${{ steps.set_output.outputs.SAVE_DATA_IN_GITHUB_CACHE }}
       DATA_CACHE_PREFIX: ${{ steps.set_output.outputs.DATA_CACHE_PREFIX }}
       BUILD_GH_PAGES: ${{ steps.set_output.outputs.BUILD_GH_PAGES }}
       BUILD_VERCEL_PAGES: ${{ steps.set_output.outputs.BUILD_VERCEL_PAGES }}
-
 
     steps:
       - name: Select Drive importer for preview
@@ -77,14 +79,14 @@ jobs:
         run: echo "RUN_TYPE=health_auto_export" >> "$GITHUB_ENV"
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: ${{ !inputs.hae_drive_preview }}
 
       - name: Set up Python
         id: setup_python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
           cache: pip
@@ -115,7 +117,7 @@ jobs:
 
       - name: Cache Data Files (restore)
         if: env.SAVE_DATA_IN_GITHUB_CACHE == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.skip_cache_restore) && !inputs.hae_drive_preview
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with: &sync-data-cache
           path: |
             activities
@@ -134,7 +136,7 @@ jobs:
 
       - name: Cache Data Files (no-restore)
         if: env.SAVE_DATA_IN_GITHUB_CACHE == 'true' && github.event_name == 'workflow_dispatch' && inputs.skip_cache_restore && !inputs.hae_drive_preview
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             activities
@@ -150,7 +152,7 @@ jobs:
 
       - name: Restore data for Drive preview
         if: env.SAVE_DATA_IN_GITHUB_CACHE == 'true' && inputs.hae_drive_preview
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with: *sync-data-cache
 
       - name: Run sync Nike script
@@ -376,6 +378,17 @@ jobs:
           echo "SAVE_DATA_IN_GITHUB_CACHE=$SAVE_DATA_IN_GITHUB_CACHE" >> "$GITHUB_OUTPUT"
           echo "DATA_CACHE_PREFIX=$DATA_CACHE_PREFIX" >> "$GITHUB_OUTPUT"
           echo "BUILD_GH_PAGES=$BUILD_GH_PAGES" >> "$GITHUB_OUTPUT"
+          echo "BUILD_VERCEL_PAGES=$BUILD_VERCEL_PAGES" >> "$GITHUB_OUTPUT"
+
+      # Data lives in the Actions cache, so this job never commits and GitHub
+      # disables the schedule after 60 days without repo activity. Re-enabling
+      # through the API resets that timer.
+      - name: Keep scheduled workflow alive
+        if: ${{ !inputs.hae_drive_preview }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable run_data_sync.yml -R "$GITHUB_REPOSITORY"
 
   publish_github_pages:
     if: needs.sync.result == 'success' && needs.sync.outputs.BUILD_GH_PAGES == 'true' && !inputs.hae_drive_preview
