@@ -271,6 +271,15 @@ def get_all_keep_tracks(
     return tracks
 
 
+def _guess_keep_point_ms(stamp, start_ms):
+    """Interpret a Keep point timestamp by magnitude alone."""
+    if stamp >= 10**12:  # Unix milliseconds (deciseconds this large are year 5000+)
+        return stamp
+    if stamp > TIMESTAMP_THRESHOLD_IN_DECISECOND:  # Unix deciseconds
+        return stamp * 100
+    return start_ms + stamp * 100  # Deciseconds relative to startTime
+
+
 def parse_points_to_gpx(run_data, run_points_data, sport_type):
     """Convert Keep track points to GPX with validated UTC timestamps."""
     start_ms = int(run_data["startTime"])
@@ -308,13 +317,13 @@ def parse_points_to_gpx(run_data, run_points_data, sport_type):
             for candidate in candidates
             if previous_ms <= candidate <= upper_ms
         ]
-        if len(valid_times) != 1:
-            raise ValueError(
-                f"Keep activity {activity_id}, point {index}: "
-                f"timestamp {stamp} has {len(valid_times)} valid interpretations"
-            )
-
-        point_ms = valid_times[0]
+        if len(valid_times) == 1:
+            point_ms = valid_times[0]
+        else:
+            # Points can fall slightly outside [startTime, endTime] (e.g. GPS
+            # recorded before the start was pressed). Rather than dropping the
+            # whole activity, infer the unit from the magnitude.
+            point_ms = _guess_keep_point_ms(stamp, start_ms)
         previous_ms = point_ms
         track_point = gpxpy.gpx.GPXTrackPoint(
             latitude=point["latitude"],
