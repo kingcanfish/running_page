@@ -204,7 +204,11 @@ export function RouteMapCanvas({
     const map = mapRef.current;
     if (!map) return;
     let failed = false;
-    const onError = (event: mapboxgl.ErrorEvent) => {
+    let styleLoaded = false;
+    const onError = (event: mapboxgl.ErrorEvent & { sourceId?: string }) => {
+      // 单个瓦片/字体等请求失败（网络抖动、被中断）不影响底图整体，
+      // 只有样式本身加载失败才算底图失败
+      if (event.sourceId || styleLoaded) return;
       const code = (event.error as Error & { status?: number }).status;
       if (provider === 'mapbox' && (code === 401 || code === 403)) {
         setProvider('carto');
@@ -217,9 +221,13 @@ export function RouteMapCanvas({
       if (!failed) setStatus('ready');
     };
     const onLoading = () => setStatus('loading');
+    const onStyleLoad = () => {
+      styleLoaded = true;
+    };
     map.on('error', onError);
     map.on('idle', onIdle);
     map.once('styledataloading', onLoading);
+    map.once('style.load', onStyleLoad);
     styleReadyRef.current = false;
     map.setStyle(style, {
       diff: false,
@@ -227,13 +235,15 @@ export function RouteMapCanvas({
       localIdeographFontFamily: 'sans-serif',
     });
     const timer = window.setTimeout(() => {
-      if (!map.isStyleLoaded()) setStatus('error');
+      // isStyleLoaded() 在瓦片未加载完时也为 false，只按样式本身是否加载判断超时
+      if (!styleLoaded) setStatus('error');
     }, 15000);
     return () => {
       window.clearTimeout(timer);
       map.off('error', onError);
       map.off('idle', onIdle);
       map.off('styledataloading', onLoading);
+      map.off('style.load', onStyleLoad);
     };
   }, [style, provider, retry, zh]);
 
